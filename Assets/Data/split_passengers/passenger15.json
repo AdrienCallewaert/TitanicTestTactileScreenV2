@@ -9,7 +9,7 @@
       "de": "Sachbearbeiter Post",
       "it": "Impiegato delle poste",
       "pt": "Comissário do correio",
-      "nl": "Mail Clerk"
+      "nl": "Postklerk"
     },
     "class": "Staff",
     "survived": false,
@@ -33,7 +33,7 @@
       "de": "John Starr March war ein Salonsteward an Bord der RMS Titanic. March hatte zuvor auf anderen Schiffen der White Star Line gearbeitet und dabei wertvolle Erfahrungen im Gastgewerbe gesammelt. Er war für seine Zuverlässigkeit und sein freundliches Auftreten bekannt und ein hochgeschätztes Mitglied der Besatzung. Seine Aufgabe auf der Titanic bestand darin, lange Arbeitszeiten zu absolvieren und mit viel Liebe zum Detail zum luxuriösen Erlebnis der wohlhabenden Reisenden auf dem Schiff beizutragen.",
       "it": "John Starr March era uno steward del salone a bordo del RMS Titanic. March aveva precedentemente lavorato su altre navi della White Star Line, acquisendo una preziosa esperienza nell'ospitalità. Conosciuto per la sua affidabilità e il suo comportamento piacevole, era un membro dell'equipaggio molto apprezzato. Il suo ruolo sul Titanic prevedeva lunghe ore e una meticolosa attenzione ai dettagli, contribuendo all'esperienza lussuosa dei facoltosi viaggiatori della nave.",
       "pt": "John Starr March foi um mordomo do salão a bordo do RMS Titanic. March já havia trabalhado em outros navios da White Star Line, adquirindo valiosa experiência em hospitalidade. Conhecido por sua confiabilidade e atitude agradável, era um membro da tripulação muito valorizado. Seu papel no Titanic envolvia longas jornadas e atenção meticulosa aos detalhes, contribuindo para a experiência luxuosa dos passageiros abastados do navio.",
-      "nl": "John Starr March was a saloon steward aboard the RMS Titanic. March had previously worked on other White Star Line ships, gaining valuable experience in hospitality. Known for his reliability and pleasant demeanor, he was a valued crew member. His role on the Titanic involved long hours and meticulous attention to detail, contributing to the luxurious experience of the ship's affluent travelers."
+      "nl": "John Starr March was salonssteward aan boord van de RMS Titanic. Eerder had March op andere schepen van de White Star Line gewerkt en daar waardevolle ervaring opgedaan in de gastvrijheid. Hij stond bekend om zijn betrouwbaarheid en vriendelijke houding en was een gewaardeerd bemanningslid. Zijn functie op de Titanic bracht lange werkdagen en een nauwgezette aandacht voor details met zich mee, waarmee hij bijdroeg aan de luxe ervaring voor de welgestelde reizigers van het schip."
     },
     "postIceberg": {
       "fr": "John Starr March ne survécut pas au naufrage du Titanic. Son corps fut retrouvé par le MacKay-Bennett",
@@ -42,7 +42,7 @@
       "de": "March starb beim Untergang, und seine Leiche wurde später von der MacKay-Bennett geborgen.",
       "it": "Albert Ervine, un steward, non sopravvisse al disastro del Titanic. Il suo corpo non fu mai recuperato.",
       "pt": "Albert Ervine, um mordomo, não sobreviveu ao desastre do Titanic. Seu corpo nunca foi recuperado.",
-      "nl": "March died in the sinking and his body was later recovered by the MacKay-Bennett"
+      "nl": "March kwam om bij de ramp en zijn lichaam werd later geborgen door de MacKay-Bennett"
     }
   }
 }
