@@ -18,11 +18,38 @@ document.addEventListener("DOMContentLoaded", async () => {
   let lang =
     optionsList.querySelector("li.selected")?.dataset.value || "en";
 
+  let indexEntries = [];
   let indexList = [];
+
+  function normalizeIndexPayload(payload) {
+    if (!payload) return [];
+
+    if (Array.isArray(payload)) {
+      if (payload.length === 0) return [];
+
+      if (typeof payload[0] === "string") {
+        return payload.map((id) => ({ id, name: null }));
+      }
+
+      return payload
+        .filter((entry) => entry && typeof entry.id === "string")
+        .map((entry) => ({ id: entry.id, name: entry.name || null }));
+    }
+
+    if (typeof payload === "object") {
+      return Object.entries(payload)
+        .filter(([pid]) => typeof pid === "string")
+        .map(([pid, name]) => ({ id: pid, name }));
+    }
+
+    return [];
+  }
 
   async function loadIndex() {
     const res = await fetch("Assets/Data/split_passengers/index.json");
-    indexList = await res.json();
+    const payload = await res.json();
+    indexEntries = normalizeIndexPayload(payload);
+    indexList = indexEntries.map((entry) => entry.id);
   }
 
   async function loadPassenger(pid) {
