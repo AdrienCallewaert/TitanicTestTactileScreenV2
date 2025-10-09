@@ -1,0 +1,125 @@
+# Passenger ID to English name mapping
+passenger1: Captain Edward John Smith
+passenger2: Thomas Andrews Jr.
+passenger3: John 'Jack' George Phillips
+passenger4: Violet Constance Jessop
+passenger5: Joseph Bell
+passenger6: Catherine Jane Wallis
+passenger7: Charles Herbert Lightoller
+passenger8: Frederick William Hopkins
+passenger9: Frederick Barrett
+passenger10: Charles Joughin
+passenger11: Frederick Fleet
+passenger12: Arthur John Priest
+passenger13: Harold Sydney Bride
+passenger14: Abert Ervine
+passenger15: John Starr March
+passenger16: Hugh Walter McElroy
+passenger17: Joseph Dawson
+passenger18: Eugene Daly
+passenger19: Arthur Barratt
+passenger20: Dr. O'Loughlin
+passenger21: Luigi Gatti
+passenger22: Edith Louise Rosenbaum
+passenger23: J. Bruce Ismay
+passenger24: John Jacob Astor
+passenger25: Dr. Alice Farnham Leader
+passenger26: Margaret Brown
+passenger27: Daniel Warren Marvin
+passenger28: Helen Loraine Allison
+passenger29: Manuel Ramirez Uruchurtu
+passenger30: Ramón Artagaveytia
+passenger31: Helen Churchill Candee
+passenger32: William Sloper
+passenger33: Irene Harris
+passenger34: Henry Burkhardt Harris
+passenger35: Berthe Antonine  Mayné
+passenger36: Marjorie Anne Newell
+passenger37: Major Arthur Godfrey Peuchen
+passenger38: Benjamin Guggenheim
+passenger39: Victor Giglio
+passenger40: Joseph Philippe Lemercier Laroche
+passenger41: Masabumi Hosono
+passenger42: Wallace Henry Hartley
+passenger43: Edmund and Michel Navratil
+passenger44: William Theodore Ronald Brailey
+passenger45: Adāl Naṣr Allāh
+passenger46: Clear Annie Cameron
+passenger47: Martta Maria Hiltunen
+passenger48: Annie Clemmer Funk
+passenger49: Mary Emma Corey
+passenger50: Emily Ester Louisa Hart
+passenger51: Alice Frances Louisa Phillips
+passenger52: Lawrence Beesley
+passenger53: Father Thomas Byles
+passenger54: Henriette Virginie Yvois
+passenger55: René Jacques Lévy
+passenger56: Mariyam Assāf Khalīl | Mariana Assaf | Maria (Mariam) Elias Wahba | Mikhail Assaf Taama
+passenger57: Catherine Mcgowan
+passenger58: Elin Hakkarainen
+passenger59: Jamīlah Nīqūla Yārid
+passenger60: Fang Lang |Wing Sun Fong | 方榮山
+passenger61: Sidney Leslie Goodwin
+passenger62: Catherine Katie Peters
+passenger63: David John 'Dai' Bowen
+passenger64: Halīm Mubārik
+passenger65: Al-Amīr Fāris Shihāb
+passenger66: As'ad Tannūs
+passenger67: Laṭīfah al-Ba'qlīnī
+passenger68: Saiide Barbara and Catherine David Barbara
+passenger69: The Andersson Family
+passenger70: Catherine Katie McCarthy
+passenger71: Julia Barry
+passenger72: Mohamed Badt
+passenger73: Ida Augusta Margareta Andersson
+passenger74: Choong Foo
+passenger75: Neshan Krekorian
+passenger76: David Vartanian
+passenger77: Sage family
+passenger79: William McMaster Murdoch
+passenger80: Mary Sloane
+passenger81: Annie Caton
+passenger82: Mary Elizabeth Leather
+passenger83: Annie Martha Martin
+passenger84: Ruth Harwood Bowker
+passenger85: Maude Louise Slocombe
+passenger86: Lucy Violet Snape
+passenger87: Annie Robinson
+passenger88: Alice Pritchard
+passenger89: Mary Kezia Roberts
+passenger90: Evelyn Marsden
+passenger91: Isidor Straus
+passenger92: Ida Straus
+passenger93: Hammad Hassab
+passenger94: Ruth Dodge
+passenger95: Elizabeth Weed Shutes
+passenger96: Madelaine Talmage Astor
+passenger97: Pierre Maréchal
+passenger98: Leontine Aubart
+passenger99: Rosalie Bidois
+passenger100: Father Charles Leonard Kirkland
+passenger101: Albert Francis Caldwell
+passenger102: Emilio Ilario Giuseppe Portaluppi
+passenger103: Charles Robert Bainbrigge
+passenger104: Leonard Mark Hickman
+passenger105: Samuel Ward Stanton
+passenger106: William H. Harbeck
+passenger107: Eva Miriam Hart
+passenger108: Mathilde Françoise Weisz
+passenger109: Hilda Mary Slayter
+passenger110: Winifred Vera Quick
+passenger111: Alice Adelaide Louch
+passenger112: Anna Abelson
+passenger113: Miriam Kantor
+passenger114: Antti Wiljam Sihvola
+passenger115: Samuel Beard Risien
+passenger116: Sa'īd Antūn Nakid
+passenger117: James Kelly
+passenger118: Patrick Connors
+passenger119: Jan Viktor Bengtsson
+passenger120: Emily Louisa Badman
+passenger121: Rhoda Abbott
+passenger122: Annie Elizabeth Sage
+passenger123: Oline 'Lena' Jacobsen
+passenger124: Joseph Abraham Hyman
+passenger125: John Thomas (Ḥannā Ṭannūs Mu'awwad)

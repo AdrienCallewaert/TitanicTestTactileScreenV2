@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let lang = detectInitialLang();
 
   let passengerList = [];
+  let passengerIndex = [];
   let passengerData = [];
   const i18n = {};
   let currentFilter = "all";
@@ -103,10 +104,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ---------- Charge l'index ----------
+  function normalizeIndexPayload(payload) {
+    if (!payload) return [];
+
+    if (Array.isArray(payload)) {
+      if (payload.length === 0) return [];
+
+      if (typeof payload[0] === "string") {
+        return payload.map((id) => ({ id, name: null }));
+      }
+
+      return payload
+        .filter((entry) => entry && typeof entry.id === "string")
+        .map((entry) => ({ id: entry.id, name: entry.name || null }));
+    }
+
+    if (typeof payload === "object") {
+      return Object.entries(payload)
+        .filter(([id]) => typeof id === "string")
+        .map(([id, name]) => ({ id, name }));
+    }
+
+    return [];
+  }
+
   async function loadIndex() {
     try {
       const res = await fetch("Assets/Data/split_passengers/index.json", { cache: "no-store" });
-      passengerList = await res.json();
+      const payload = await res.json();
+      passengerIndex = normalizeIndexPayload(payload);
+      passengerList = passengerIndex.map((entry) => entry.id);
     } catch (err) {
       console.error("❌ Impossible de charger index.json :", err);
     }

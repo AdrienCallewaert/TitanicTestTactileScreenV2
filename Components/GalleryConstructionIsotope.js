@@ -1,166 +1,305 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const grid = document.querySelector("#gallery");
+  if (!grid) return;
 
-  // === ✅ SÉCURITÉ : ajoute .grid-sizer si manquant ===
   if (!grid.querySelector(".grid-sizer")) {
     const sizer = document.createElement("div");
     sizer.classList.add("grid-sizer");
     grid.prepend(sizer);
   }
 
-  // === 🔄 CHARGEMENT DU JSON D’IMAGES + TRADUCTIONS ===
-  let imagesData, translationsData;
+  const normalizeKey = (value = "") =>
+    value
+      .toString()
+      .replace(/[^a-z0-9]+/gi, "")
+      .toLowerCase();
+
+  const DATA_SOURCES = {
+    images: "Assets/Data/GalleryImagesConstruction.json",
+    labels: "Assets/Data/GalleryImagesConstructionLang.json",
+    ui: "Assets/Data/Gallery.json"
+  };
+
+  let imagesData;
+  let translationsData;
   try {
     const [resImages, resTranslations] = await Promise.all([
-      fetch("Assets/Data/GalleryImagesConstruction.json", { cache: "no-store" }),
-      fetch("Assets/Data/GalleryImagesConstructionLang.json", { cache: "no-store" })
+      fetch(DATA_SOURCES.images, { cache: "no-store" }),
+      fetch(DATA_SOURCES.labels, { cache: "no-store" })
     ]);
+
     imagesData = await resImages.json();
     translationsData = await resTranslations.json();
-  } catch (err) {
-    console.error("❌ Erreur de chargement des fichiers JSON :", err);
+  } catch (error) {
+    console.error("❌ Erreur de chargement des données de galerie :", error);
     return;
   }
 
-  // === 🌍 MULTILINGUE : fonction langue courante ===
-  function getSavedLang() {
-    return localStorage.getItem("lang") || (navigator.language || "en").slice(0, 2);
+  const categoryDictionary = Object.entries(translationsData || {}).reduce(
+    (acc, [rawKey, value]) => {
+      const key = normalizeKey(rawKey);
+      if (key && !acc[key]) acc[key] = value;
+      return acc;
+    },
+    {}
+  );
+
+  const getSavedLang = () =>
+    localStorage.getItem("lang") || (navigator.language || "en").slice(0, 2);
+
+  const getCategoryLabel = (category, lang = getSavedLang()) => {
+    const normalized = normalizeKey(category);
+    const entry =
+      categoryDictionary[normalized] ||
+      translationsData?.[category] ||
+      translationsData?.[category?.toLowerCase?.()];
+
+    const text = entry?.text || {};
+    return (
+      text[lang] ||
+      text[lang?.toLowerCase?.()] ||
+      text.en ||
+      category
+    );
+  };
+
+  const items = [];
+  Object.entries(imagesData || {}).forEach(([category, images = []]) => {
+    const categoryClass = normalizeKey(category) || category.toLowerCase();
+    images.forEach((src) => {
+      const wrapper = document.createElement("div");
+      wrapper.classList.add("grid-item", "loading");
+      if (categoryClass) wrapper.classList.add(categoryClass);
+      wrapper.dataset.category = category;
+
+      const img = document.createElement("img");
+      img.dataset.src = src;
+      img.alt = getCategoryLabel(category);
+      img.decoding = "async";
+      img.loading = "lazy";
+
+      wrapper.appendChild(img);
+      items.push(wrapper);
+    });
+  });
+
+  if (items.length) {
+    const fragment = document.createDocumentFragment();
+    items.forEach((item) => fragment.appendChild(item));
+    grid.appendChild(fragment);
   }
 
-  // === 🖼️ CRÉATION DE LA GALERIE ===
-  const fragment = document.createDocumentFragment();
-  Object.entries(imagesData).forEach(([category, images]) => {
-    images.forEach((src) => {
-      const div = document.createElement("div");
-      div.classList.add("grid-item", category.toLowerCase());
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = category;
-      img.loading = "lazy";
-      div.appendChild(img);
-      fragment.appendChild(div);
-    });
+  const iso = new Isotope(grid, {
+    itemSelector: ".grid-item",
+    percentPosition: true,
+    masonry: { columnWidth: ".grid-sizer", gutter: 10 },
+    transitionDuration: "0.35s"
   });
-  grid.appendChild(fragment);
 
-  // === ⚙️ INITIALISATION ISOTOPE ===
-  let iso;
-  let pendingFilter = "*";
-  let isReady = false;
-
-  imagesLoaded(grid, () => {
-    iso = new Isotope(grid, {
-      itemSelector: ".grid-item",
-      percentPosition: true,
-      masonry: { columnWidth: ".grid-sizer", gutter: 10 },
-      transitionDuration: "0.4s",
-    });
-
-    // 🪄 Animation d’apparition fluide
-    grid.querySelectorAll(".grid-item").forEach((item, i) => {
-      setTimeout(() => item.classList.add("visible"), 25 * i);
-    });
-
-    // Application du filtre initial
-    imagesLoaded(grid, () => {
-      iso.arrange({ filter: pendingFilter });
+  let currentFilter = "*";
+  let layoutScheduled = false;
+  const scheduleLayout = () => {
+    if (!iso) return;
+    if (layoutScheduled) return;
+    layoutScheduled = true;
+    requestAnimationFrame(() => {
+      iso.arrange({ filter: currentFilter });
       iso.layout();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      isReady = true;
+      layoutScheduled = false;
     });
-  });
+  };
 
-  // === 🎚️ FILTRAGE ===
-  const buttons = document.querySelectorAll(".filter-button");
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      buttons.forEach((b) => b.classList.remove("active"));
-      button.classList.add("active");
+  const MAX_CONCURRENT = 6;
+  const INITIAL_BATCH = 18;
+  const loadQueue = [];
+  let activeLoads = 0;
 
-      const filterValue = button.getAttribute("data-filter");
-      if (!isReady) {
-        pendingFilter = filterValue;
-        return;
+  const markVisible = (item) => {
+    if (!item) return;
+    item.classList.remove("loading");
+    item.classList.add("visible");
+  };
+
+  const processQueue = () => {
+    while (activeLoads < MAX_CONCURRENT && loadQueue.length) {
+      const img = loadQueue.shift();
+      if (!img || img.dataset.loaded === "true" || img.dataset.loading === "true") {
+        continue;
       }
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      grid.classList.add("no-animation");
-      iso.arrange({ filter: filterValue });
+      const item = img.closest(".grid-item");
+      img.dataset.loading = "true";
+      activeLoads += 1;
 
-      imagesLoaded(grid, () => {
-        iso.layout();
-        grid.classList.remove("no-animation");
+      const finalize = () => {
+        img.dataset.loaded = "true";
+        img.dataset.loading = "false";
+        activeLoads = Math.max(0, activeLoads - 1);
+        markVisible(item);
+        scheduleLayout();
+        processQueue();
+      };
+
+      img.addEventListener("load", finalize, { once: true });
+      img.addEventListener(
+        "error",
+        () => {
+          item?.classList.add("error");
+          finalize();
+        },
+        { once: true }
+      );
+
+      img.src = img.dataset.src;
+    }
+  };
+
+  const enqueueImage = (img) => {
+    if (!img || img.dataset.loaded === "true") return;
+    loadQueue.push(img);
+    processQueue();
+  };
+
+  let lazyObserver = null;
+  if ("IntersectionObserver" in window) {
+    lazyObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        lazyObserver.unobserve(entry.target);
+        const img = entry.target.querySelector("img");
+        enqueueImage(img);
       });
+    }, {
+      rootMargin: "300px 0px"
+    });
+  }
+
+  items.forEach((item, index) => {
+    const img = item.querySelector("img");
+    if (!img) return;
+    if (index < INITIAL_BATCH || !lazyObserver) {
+      enqueueImage(img);
+    } else {
+      lazyObserver.observe(item);
+    }
+  });
+
+  const buttons = document.querySelectorAll(".filter-button");
+  const clearFilterState = () => buttons.forEach((btn) => btn.classList.remove("active"));
+
+  const applyFilter = (filterValue) => {
+    currentFilter = filterValue || "*";
+    grid.classList.add("no-animation");
+    if (typeof iso.once === "function") {
+      iso.once("arrangeComplete", () => grid.classList.remove("no-animation"));
+    } else {
+      setTimeout(() => grid.classList.remove("no-animation"), 320);
+    }
+    iso.arrange({ filter: currentFilter });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      clearFilterState();
+      button.classList.add("active");
+      applyFilter(button.getAttribute("data-filter"));
     });
   });
 
-  // === 💡 LIGHTBOX ===
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
-  const closeBtn = lightbox.querySelector(".close");
+  const closeBtn = lightbox?.querySelector(".close");
 
-  grid.addEventListener("click", (e) => {
-    const img = e.target.closest("img");
-    if (!img) return;
-    lightboxImg.src = img.src;
+  grid.addEventListener("click", (event) => {
+    const target = event.target.closest("img");
+    if (!target || !lightbox || !lightboxImg) return;
+    lightboxImg.src = target.src;
     lightbox.classList.add("show");
     document.body.style.overflow = "hidden";
   });
 
   const closeLightbox = () => {
+    if (!lightbox) return;
     lightbox.classList.remove("show");
     document.body.style.overflow = "";
   };
-  closeBtn.addEventListener("click", closeLightbox);
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) closeLightbox();
+
+  closeBtn?.addEventListener("click", closeLightbox);
+  lightbox?.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
   });
 
-  // === 🌍 MULTILINGUE UNIFIÉ (textes généraux + filtres) ===
-  async function loadLanguage(lang = getSavedLang()) {
+  let uiTranslationsCache = null;
+  const getUiTranslations = async () => {
+    if (uiTranslationsCache) return uiTranslationsCache;
+    const res = await fetch(DATA_SOURCES.ui, { cache: "no-store" });
+    uiTranslationsCache = await res.json();
+    return uiTranslationsCache;
+  };
+
+  const updateFilterLabels = (lang, data) => {
+    document.querySelectorAll(".filter-button").forEach((btn) => {
+      const filterValue = btn.getAttribute("data-filter") || "";
+      if (filterValue === "*") {
+        const allText =
+          data.titleall?.text?.[lang] ||
+          data.titleAll?.text?.[lang] ||
+          data.titleall?.text?.en ||
+          "All";
+        btn.textContent = allText;
+        return;
+      }
+
+      const normalized = normalizeKey(filterValue.replace(".", ""));
+      const possibleKeys = [
+        `title${normalized.charAt(0).toUpperCase() + normalized.slice(1)}`,
+        normalized,
+        normalized.toLowerCase()
+      ];
+
+      let text;
+      for (const key of possibleKeys) {
+        text =
+          data[key]?.text?.[lang] ||
+          data[key]?.text?.en ||
+          categoryDictionary[key]?.text?.[lang] ||
+          categoryDictionary[key]?.text?.en;
+        if (text) break;
+      }
+
+      btn.textContent = text || btn.textContent;
+    });
+  };
+
+  const updateImageAlts = (lang) => {
+    grid.querySelectorAll(".grid-item").forEach((item) => {
+      const category = item.dataset.category;
+      const img = item.querySelector("img");
+      if (!img || !category) return;
+      img.alt = getCategoryLabel(category, lang);
+    });
+  };
+
+  const loadLanguage = async (lang = getSavedLang()) => {
     try {
-      const res = await fetch("Assets/Data/Gallery.json", { cache: "no-store" });
-      const data = await res.json();
+      const data = await getUiTranslations();
 
-      // Applique les traductions générales (titres, etc.)
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.dataset.i18n;
-        const normalizedKey =
-          key in data
-            ? key
-            : key?.toLowerCase?.();
-        const text = data[normalizedKey]?.text?.[lang];
-        if (text) {
-          el.textContent = text;
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.dataset.i18n;
+        const normalizedKey = key in data ? key : key?.toLowerCase?.();
+        const translation = data[normalizedKey]?.text?.[lang];
+        if (translation) {
+          element.textContent = translation;
         }
       });
 
-      // Traduit les boutons de filtre (corrigé et tolérant)
-      document.querySelectorAll(".filter-button").forEach((btn) => {
-        const cat = btn.getAttribute("data-filter").replace(".", "").toLowerCase();
+      updateFilterLabels(lang, data);
+      updateImageAlts(lang);
 
-        // Liste des variantes possibles pour retrouver la bonne clé
-        const possibleKeys = [
-          cat,
-          cat.toLowerCase(),
-          cat.charAt(0).toUpperCase() + cat.slice(1),
-          `title${cat.charAt(0).toUpperCase() + cat.slice(1)}`
-        ];
-
-        let text;
-        for (const key of possibleKeys) {
-          text =
-            translationsData[key]?.text?.[lang] ||
-            data[key]?.text?.[lang];
-          if (text) break;
-        }
-        btn.textContent = text || btn.textContent;
-      });
-
-      // Met à jour le sélecteur de langue
       const selected = document.querySelector(".selected-option");
       const options = document.querySelectorAll("#select-options li");
-      options.forEach((li) => li.classList.remove("selected"));
+      options.forEach((option) => option.classList.remove("selected"));
       const active = document.querySelector(`#select-options li[data-value="${lang}"]`);
       if (active) {
         active.classList.add("selected");
@@ -168,31 +307,30 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       localStorage.setItem("lang", lang);
-    } catch (err) {
-      console.error("Erreur lors du chargement des traductions :", err);
+    } catch (error) {
+      console.error("Erreur lors du chargement des traductions :", error);
     }
-  }
+  };
 
-  // === 🧭 MENU DE LANGUE ===
-  function wireLanguageSelector() {
-    const select = document.getElementById("custom-select");
-    const options = document.getElementById("select-options");
-    if (!select || !options) return;
+  const select = document.getElementById("custom-select");
+  const options = document.getElementById("select-options");
 
+  if (select && options) {
     select.addEventListener("click", () => options.classList.toggle("show"));
-    options.querySelectorAll("li").forEach((li) => {
-      li.addEventListener("click", () => {
+
+    options.querySelectorAll("li").forEach((option) => {
+      option.addEventListener("click", () => {
         options.classList.remove("show");
-        loadLanguage(li.dataset.value);
+        loadLanguage(option.dataset.value);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
-    document.addEventListener("click", (e) => {
-      if (!select.contains(e.target)) options.classList.remove("show");
+
+    document.addEventListener("click", (event) => {
+      if (!select.contains(event.target)) options.classList.remove("show");
     });
   }
 
-  // === 🚀 INITIALISATION ===
-  wireLanguageSelector();
   loadLanguage(getSavedLang());
+  scheduleLayout();
 });

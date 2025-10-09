@@ -87,6 +87,7 @@ header h1 {
 }
 
 /* Animation d’apparition une seule fois */
+
 .grid-sizer,
 .grid-item {
   width: calc((100% - 40px) / 5);
@@ -96,13 +97,43 @@ header h1 {
   overflow: hidden;
   opacity: 0;
   transform: translateY(20px);
-  transition: transform 0.5s ease, opacity 0.5s ease;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.grid-item.loading {
+  position: relative;
+  opacity: 1;
+  transform: translateY(0);
+  min-height: 140px;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.08));
+  background-size: 200% 100%;
+  animation: gallery-shimmer 1.2s ease-in-out infinite;
+}
+
+.grid-item.loading img {
+  opacity: 0;
+}
+
+@keyframes gallery-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* État visible au chargement */
 .grid-item.visible {
   opacity: 1;
   transform: translateY(0);
+  background: transparent;
+  min-height: 0;
+}
+
+.grid-item.visible img {
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 
 /* Désactive la transition lors du filtrage */
